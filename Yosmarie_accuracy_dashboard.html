@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Accuracy Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1612;
+  --ink2: #4a4540;
+  --ink3: #8a8278;
+  --paper: #faf8f4;
+  --paper2: #f2ede5;
+  --paper3: #e8e0d4;
+  --gold: #c9973a;
+  --gold-light: #f5e8cc;
+  --gold-dim: #8a6520;
+  --teal: #2a6b6b;
+  --teal-light: #d4ecec;
+  --teal-dim: #1a4444;
+  --rose: #9b3a4a;
+  --rose-light: #f7dde2;
+  --rose-dim: #6a1f2c;
+  --sage: #4a6a4a;
+  --sage-light: #ddeedd;
+  --sage-dim: #2c452c;
+  --border: rgba(26,22,18,0.12);
+  --shadow: 0 2px 20px rgba(26,22,18,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2rem 3rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border: 1px solid rgba(201,151,58,0.3);
+  border-radius: 50%;
+}
+header::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 200px;
+  width: 120px; height: 120px;
+  border: 1px solid rgba(201,151,58,0.2);
+  border-radius: 50%;
+}
+.header-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
+.header-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+header p {
+  font-size: 14px;
+  color: rgba(250,248,244,0.6);
+  font-weight: 300;
+  letter-spacing: .01em;
+}
+.error-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.epill {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.epill-r { background: rgba(155,58,74,0.25); color: #f7a0b0; border: 1px solid rgba(155,58,74,0.4); }
+.epill-a { background: rgba(201,151,58,0.2); color: #f0c870; border: 1px solid rgba(201,151,58,0.35); }
+
+/* ── NAV ── */
+nav {
+  background: var(--paper2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 3rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-btn {
+  padding: 14px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  letter-spacing: .01em;
+}
+.nav-btn:hover { color: var(--ink); }
+.nav-btn.active {
+  color: var(--gold-dim);
+  border-bottom-color: var(--gold);
+}
+
+/* ── MAIN ── */
+main { max-width: 960px; margin: 0 auto; padding: 2.5rem 3rem 4rem; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── RULE CARD ── */
+.rule-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  transition: box-shadow .2s;
+}
+.rule-card:hover { box-shadow: 0 4px 28px rgba(26,22,18,0.12); }
+
+.rule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.rule-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.badge-r { background: var(--rose-light); color: var(--rose-dim); }
+.badge-a { background: var(--gold-light); color: var(--gold-dim); }
+
+/* ── EXAMPLE PAIR ── */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+@media(max-width:600px){ .pair { grid-template-columns: 1fr; } }
+.ex {
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: 'DM Mono', monospace;
+}
+.ex-wrong { background: var(--rose-light); border-left: 3px solid var(--rose); color: var(--rose-dim); }
+.ex-right { background: var(--sage-light); border-left: 3px solid var(--sage); color: var(--sage-dim); }
+.ex-tag { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; opacity: .7; }
+.hl { font-weight: 600; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; color: var(--sage); }
+.hl-r { color: var(--rose); font-weight: 600; }
+
+/* ── RULE NOTE ── */
+.rule-note {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.6;
+  background: var(--paper2);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.rule-note strong { color: var(--ink); font-weight: 600; }
+
+/* ── FORMULA ── */
+.formula {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  background: var(--ink);
+  color: var(--gold);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin: 10px 0;
+  letter-spacing: .02em;
+}
+
+/* ── TABLE ── */
+.rule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.rule-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.rule-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(26,22,18,0.06);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.rule-table tr:last-child td { border-bottom: none; }
+.td-avoid { color: var(--rose-dim); font-family: 'DM Mono', monospace; font-size: 12px; text-decoration: line-through; }
+.td-use { color: var(--sage-dim); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+/* ── 3-STEP DECISION ── */
+.steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: var(--paper2);
+  border-radius: 8px;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.step-body { flex: 1; }
+.step-q { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.step-a { font-size: 12px; color: var(--ink3); }
+
+/* ── CHECKLIST ── */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px; color: var(--ink2);
+  line-height: 1.5;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-circle {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.cc-gold { background: var(--gold-light); color: var(--gold-dim); }
+
+/* ── PREP GRID ── */
+.prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width:600px){ .prep-grid { grid-template-columns: 1fr; } }
+.prep-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.prep-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.prep-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 4px 0;
+  color: var(--ink2); gap: 8px;
+}
+.prep-label { font-weight: 500; color: var(--ink); }
+.prep-right { color: var(--sage-dim); font-weight: 500; }
+.prep-wrong { color: var(--rose-dim); text-decoration: line-through; font-size: 12px; }
+
+/* ── QUIZ ── */
+.quiz-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px;
+}
+.score-display {
+  display: flex; align-items: baseline; gap: 6px;
+}
+.score-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 700; color: var(--ink);
+}
+.score-denom { font-size: 16px; color: var(--ink3); }
+.score-label { font-size: 12px; color: var(--ink3); display: block; }
+.reset-btn {
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+  background: white;
+  cursor: pointer;
+  transition: all .15s;
+}
+.reset-btn:hover { background: var(--paper2); color: var(--ink); }
+
+.quiz-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.quiz-num {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.quiz-sentence {
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  font-weight: 400;
+}
+.quiz-blank { color: var(--gold-dim); font-weight: 600; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-btn {
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--paper2);
+  color: var(--ink2);
+  transition: all .15s;
+}
+.opt-btn:hover:not(:disabled) { background: var(--paper3); color: var(--ink); }
+.opt-btn.correct { background: var(--sage-light); color: var(--sage-dim); border-color: var(--sage); font-weight: 500; }
+.opt-btn.wrong { background: var(--rose-light); color: var(--rose-dim); border-color: var(--rose); }
+.opt-btn:disabled { cursor: default; }
+.quiz-feedback {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 20px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: var(--sage-light); color: var(--sage-dim); }
+.quiz-feedback.wrong { background: var(--rose-light); color: var(--rose-dim); }
+
+/* ── VERB QUICK-REF ── */
+.verb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media(max-width:700px){ .verb-grid { grid-template-columns: 1fr 1fr; } }
+.verb-cell {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.verb-base { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.verb-forms { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink3); line-height: 1.8; }
+.verb-example { font-size: 12px; color: var(--ink2); margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px; line-height: 1.4; }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 12px;
+  color: var(--ink3);
+  border-top: 1px solid var(--border);
+  letter-spacing: .05em;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-label">Legal English · Accuracy Training</div>
+    <h1>Accuracy Dashboard</h1>
+    <p>Five core areas · Review rules · Practice with cases</p>
+    <div class="error-pills">
+      <span class="epill epill-r">Verb tense slips</span>
+      <span class="epill epill-r">Missing auxiliaries</span>
+      <span class="epill epill-a">Verb swaps (get/make/say)</span>
+      <span class="epill epill-a">Should → need to/to+verb</span>
+      <span class="epill epill-a">Preposition accuracy</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showPanel('tense',this)">① Verb Tenses</button>
+    <button class="nav-btn" onclick="showPanel('structure',this)">② Sentence Structure</button>
+    <button class="nav-btn" onclick="showPanel('verbs',this)">③ Verb Swaps</button>
+    <button class="nav-btn" onclick="showPanel('prep',this)">④ Prepositions</button>
+    <button class="nav-btn" onclick="showPanel('quiz',this)">⑤ Quick Check</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════ TENSE PANEL ═══════════════ -->
+<div id="panel-tense" class="panel active">
+  <div class="section-label">The 3-step tense decision</div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Your decision flowchart</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-q">Is there a finished time word? (yesterday / last week / in 2022 / at 9 a.m.)</div>
+          <div class="step-a">→ Yes: use <strong>past simple</strong> &nbsp;|&nbsp; No: go to step 2</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-q">Does the action connect to now — result, experience, or unfinished period?</div>
+          <div class="step-a">→ Yes: use <strong>present perfect</strong> (have/has + past participle) &nbsp;|&nbsp; No: go to step 3</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-q">Did one past action happen before another past action?</div>
+          <div class="step-a">→ Yes: use <strong>past perfect</strong> (had + past participle) for the earlier one</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Past simple — finished, clear time</div>
+      <span class="badge badge-r">Most common slip</span>
+    </div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>The witness <span class="hl-r">says</span> she arrived yesterday.</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>The witness <span class="hl">said</span> she arrived yesterday.</div>
+    </div>
+    <div class="rule-note">Signal words: <strong>yesterday · last week · in 2022 · at 9 a.m.</strong> → always past simple</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Present perfect — result connected to now</div>
+    </div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>I <span class="hl-r">reviewed</span> the file. (result matters now)</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>I <span class="hl">have reviewed</span> the file.</div>
+    </div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>She <span class="hl-r">worked</span> in law for 7 years.</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>She <span class="hl">has worked</span> in law for 7 years.</div>
+    </div>
+    <div class="rule-note">No finished time word + result still matters now → <strong>have/has + past participle</strong></div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Past perfect — one past action before another</div>
+    </div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>By the time the retrial began, the trooper <span class="hl-r">was fired</span>.</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>By the time the retrial began, the trooper <span class="hl">had already been fired</span>.</div>
+    </div>
+    <div class="rule-note">Use "by the time…" as your signal → the earlier action needs <strong>had + past participle</strong></div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Irregular verbs — legal English essentials</div>
+    </div>
+    <div class="verb-grid">
+      <div class="verb-cell"><div class="verb-base">bring</div><div class="verb-forms">Past: brought<br>PP: brought</div><div class="verb-example">The plaintiff <strong>brought</strong> a claim.</div></div>
+      <div class="verb-cell"><div class="verb-base">seek</div><div class="verb-forms">Past: sought<br>PP: sought</div><div class="verb-example">They <strong>sought</strong> damages.</div></div>
+      <div class="verb-cell"><div class="verb-base">hold</div><div class="verb-forms">Past: held<br>PP: held</div><div class="verb-example">The court <strong>held</strong> that…</div></div>
+      <div class="verb-cell"><div class="verb-base">find</div><div class="verb-forms">Past: found<br>PP: found</div><div class="verb-example">The jury <strong>found</strong> him guilty.</div></div>
+      <div class="verb-cell"><div class="verb-base">give</div><div class="verb-forms">Past: gave<br>PP: given</div><div class="verb-example">The judge <strong>gave</strong> the ruling.</div></div>
+      <div class="verb-cell"><div class="verb-base">come</div><div class="verb-forms">Past: came<br>PP: come</div><div class="verb-example">The verdict has <strong>come</strong>.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STRUCTURE PANEL ═══════════════ -->
+<div id="panel-structure" class="panel">
+  <div class="section-label">Before you speak — real question or embedded?</div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Real questions — auxiliary verb required</div>
+      <span class="badge badge-r">Most common slip</span>
+    </div>
+    <div class="formula">Question word + AUXILIARY + subject + main verb</div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>What we discussing today?<br>Where they meeting?</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>What <span class="hl">are</span> we discussing today?<br>Where <span class="hl">are</span> they meeting?</div>
+    </div>
+    <div class="rule-note">Never drop the auxiliary. It cannot disappear in English.</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Embedded questions — no inversion</div>
+      <span class="badge badge-r">Common slip</span>
+    </div>
+    <div class="formula">Tell me + what/where/how + subject + verb (NO flipping)</div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>Tell me what <span class="hl-r">are we</span> discussing.<br>I don't know where <span class="hl-r">are they</span> meeting.</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>Tell me what <span class="hl">we are</span> discussing.<br>I don't know where <span class="hl">they are</span> meeting.</div>
+    </div>
+    <div class="rule-note">Once a question is <strong>inside</strong> a sentence, it becomes statement word order. No inversion.</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head">
+      <div class="rule-title">Should ≠ instructions from someone else</div>
+      <span class="badge badge-a">Frequent habit</span>
+    </div>
+    <div class="pair">
+      <div class="ex ex-wrong"><div class="ex-tag">✗ avoid</div>Tell me what I <span class="hl-r">should</span> do.<br>(sounds like your opinion)</div>
+      <div class="ex ex-right"><div class="ex-tag">✓ correct</div>Tell me <span class="hl">what to do</span>.<br>Tell me what I <span class="hl">need to do</span>.</div>
+    </div>
+    <div class="rule-note"><strong>Should</strong> = your advice or opinion &nbsp;·&nbsp; <strong>Need to / have to / to + verb</strong> = external requirement or instruction</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head"><div class="rule-title">Pre-flight check — say this before answering</div></div>
+    <ul class="checklist">
+      <li><span class="check-circle cc-gold">1</span>Is this a real question or part of a sentence? → real question needs an auxiliary</li>
+      <li><span class="check-circle cc-gold">2</span>Did I include a verb after the question word? → never leave a gap</li>
+      <li><span class="check-circle cc-gold">3</span>Am I asking for advice — or instructions from someone else? → should vs need to</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ VERBS PANEL ═══════════════ -->
+<div id="panel-verbs" class="panel">
+  <div class="section-label">Replace vague verbs with precise legal ones</div>
+
+  <div class="rule-card">
+    <div class="rule-head"><div class="rule-title">get / got → be + past participle</div><span class="badge badge-r">Most frequent</span></div>
+    <table class="rule-table">
+      <tr><th>Avoid (too vague)</th><th>Use instead (legal precision)</th></tr>
+      <tr><td class="td-avoid">got convicted</td><td class="td-use">was convicted</td></tr>
+      <tr><td class="td-avoid">got arrested</td><td class="td-use">was arrested</td></tr>
+      <tr><td class="td-avoid">get evidence excluded</td><td class="td-use">evidence was excluded / exclude evidence</td></tr>
+      <tr><td class="td-avoid">get jurisdiction</td><td class="td-use">establish / assert jurisdiction</td></tr>
+      <tr><td class="td-avoid">get a sentence</td><td class="td-use">was sentenced / received a sentence</td></tr>
+    </table>
+    <div class="rule-note" style="margin-top:10px"><strong>Why:</strong> "Got" hides who did what. Legal English always names the actor and the action.</div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head"><div class="rule-title">make → precise legal verb</div><span class="badge badge-a">Frequent habit</span></div>
+    <table class="rule-table">
+      <tr><th>Avoid</th><th>Use instead</th></tr>
+      <tr><td class="td-avoid">make a decision</td><td class="td-use">render / issue a decision</td></tr>
+      <tr><td class="td-avoid">make an appeal</td><td class="td-use">file an appeal</td></tr>
+      <tr><td class="td-avoid">make a motion</td><td class="td-use">file a motion</td></tr>
+      <tr><td class="td-avoid">make a case</td><td class="td-use">present / build a case</td></tr>
+      <tr><td class="td-avoid">make jurisdiction</td><td class="td-use">establish jurisdiction</td></tr>
+    </table>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head"><div class="rule-title">say → stronger reporting verb</div><span class="badge badge-a">Frequent habit</span></div>
+    <table class="rule-table">
+      <tr><th>Who said it</th><th>Avoid</th><th>Use instead</th></tr>
+      <tr><td>Witness</td><td class="td-avoid">said</td><td class="td-use">testified / stated</td></tr>
+      <tr><td>Judge</td><td class="td-avoid">said</td><td class="td-use">ruled / held</td></tr>
+      <tr><td>Lawyer</td><td class="td-avoid">said</td><td class="td-use">argued / asserted</td></tr>
+    </table>
+    <div class="rule-note" style="margin-top:10px">
+      Also: <strong>said</strong> → the words matter, no listener needed &nbsp;·&nbsp; <strong>told</strong> → the listener is required<br>
+      ✗ "She told that the will was valid." &nbsp;·&nbsp; ✓ "She told <em>the court</em> that the will was valid."
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-head"><div class="rule-title">do / have → specific action verbs</div></div>
+    <table class="rule-table">
+      <tr><th>Avoid</th><th>Use instead</th></tr>
+      <tr><td class="td-avoid">do an investigation</td><td class="td-use">conduct an investigation</td></tr>
+      <tr><td class="td-avoid">do a hearing</td><td class="td-use">hold a hearing</td></tr>
+      <tr><td class="td-avoid">do an analysis</td><td class="td-use">perform / undertake an analysis</td></tr>
+      <tr><td class="td-avoid">have a right</td><td class="td-use">be entitled to a right / possess a right</td></tr>
+      <tr><td class="td-avoid">have a duty</td><td class="td-use">owe / be subject to a duty</td></tr>
+      <tr><td class="td-avoid">have a claim</td><td class="td-use">assert a claim</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ PREPOSITIONS PANEL ═══════════════ -->
+<div id="panel-prep" class="panel">
+  <div class="section-label">Person · thing · or action? — that's how you choose</div>
+
+  <div class="rule-card" style="margin-bottom:20px;">
+    <div class="rule-head"><div class="rule-title">The quick test</div></div>
+    <div class="formula">"Is this about a PERSON, a THING, or an ACTION?"</div>
+    <div class="rule-note">English prepositions follow the category — not a random rule. Ask the question, then choose.</div>
+  </div>
+
+  <div class="prep-grid">
+    <div class="prep-card">
+      <div class="prep-title">good at / good for</div>
+      <div class="prep-row"><span class="prep-label">at</span><span>= skill</span></div>
+      <div class="prep-row"><span class="prep-label">for</span><span>= benefit</span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim)">✓ good <strong>at</strong> explaining things<br>✓ good <strong>for</strong> your health</div>
+    </div>
+    <div class="prep-card">
+      <div class="prep-title">afraid of / afraid to</div>
+      <div class="prep-row"><span class="prep-label">of</span><span>= fear of a thing</span></div>
+      <div class="prep-row"><span class="prep-label">to</span><span>= fear of an action</span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim)">✓ afraid <strong>of</strong> flying<br>✓ afraid <strong>to</strong> say no</div>
+    </div>
+    <div class="prep-card">
+      <div class="prep-title">worried about / worried for</div>
+      <div class="prep-row"><span class="prep-label">about</span><span>= a situation</span></div>
+      <div class="prep-row"><span class="prep-label">for</span><span>= a person</span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim)">✓ worried <strong>about</strong> my exam<br>✓ worried <strong>for</strong> you</div>
+    </div>
+    <div class="prep-card">
+      <div class="prep-title">think about / think of</div>
+      <div class="prep-row"><span class="prep-label">about</span><span>= ongoing process</span></div>
+      <div class="prep-row"><span class="prep-label">of</span><span>= opinion / idea</span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim)">✓ thinking <strong>about</strong> moving<br>✓ what do you think <strong>of</strong> this?</div>
+    </div>
+    <div class="prep-card">
+      <div class="prep-title">interested in / interesting to</div>
+      <div class="prep-row"><span class="prep-label">in</span><span>= personal interest</span></div>
+      <div class="prep-row"><span class="prep-label">to</span><span>= effect on someone</span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim)">✓ interested <strong>in</strong> psychology<br>✓ interesting <strong>to</strong> me<br><span style="color:var(--rose-dim)">✗ interested to psychology</span></div>
+    </div>
+    <div class="prep-card">
+      <div class="prep-title">depend on · married to · proud of</div>
+      <div style="margin-top:8px;font-size:12px;color:var(--sage-dim);line-height:1.8">
+        ✓ depends <strong>on</strong> the situation<br>
+        ✓ married <strong>to</strong> a doctor<br>
+        ✓ proud <strong>of</strong> you<br>
+        <span style="color:var(--rose-dim)">✗ depends from &nbsp;·&nbsp; married with &nbsp;·&nbsp; proud about</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ QUIZ PANEL ═══════════════ -->
+<div id="panel-quiz" class="panel">
+  <div class="quiz-header">
+    <div>
+      <div class="score-display">
+        <span class="score-num" id="score-display">0</span>
+        <span class="score-denom" id="score-denom">/0</span>
+      </div>
+      <span class="score-label">correct this session</span>
+    </div>
+    <button class="reset-btn" onclick="resetQuiz()">↺ Reset</button>
+  </div>
+  <div id="quiz-container"></div>
+</div>
+
+</main>
+
+<footer>Legal English Accuracy Dashboard &nbsp;·&nbsp; Prepared for Federal Bar preparation</footer>
+
+<script>
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+const questions = [
+  { sentence: 'The judge _____ the motion last Tuesday.', options: ['denied', 'has denied', 'denies'], answer: 0, explanation: 'Past simple: "last Tuesday" is a finished time signal.' },
+  { sentence: 'By the time the appeal was filed, the defendant _____ already found guilty.', options: ['had been', 'was', 'has been'], answer: 0, explanation: 'Past perfect: the conviction happened before the appeal was filed.' },
+  { sentence: 'Tell me _____ I need to prepare for the deposition.', options: ['what', 'what do', 'what should'], answer: 0, explanation: 'Embedded question = statement order. Just "what" — no inversion.' },
+  { sentence: 'The witness _____ that she arrived at 9 p.m.', options: ['testified', 'said me', 'told that'], answer: 0, explanation: '"Testified" is precise legal English. "Said me" is wrong; "told" needs a named listener.' },
+  { sentence: 'The court _____ a decision in favor of the plaintiff.', options: ['rendered', 'made', 'did'], answer: 0, explanation: '"Render a decision" is the correct legal collocation. Avoid "make" and "do".' },
+  { sentence: 'I am worried _____ my client\'s situation.', options: ['about', 'for', 'of'], answer: 0, explanation: '"Worried about" = a situation. "Worried for" = a person.' },
+  { sentence: 'The defendant _____ convicted after a three-day trial.', options: ['was', 'got', 'did get'], answer: 0, explanation: 'Passive voice: was + past participle. Avoid "got" in formal legal English.' },
+  { sentence: 'She is good _____ cross-examining witnesses.', options: ['at', 'for', 'in'], answer: 0, explanation: '"Good at" = skill. "Good for" = benefit.' },
+  { sentence: 'The attorney _____ the client to settle immediately.', options: ['told', 'said', 'said to'], answer: 0, explanation: '"Told" requires a named listener: told [person] to [do something].' },
+  { sentence: 'Where _____ the hearing scheduled?', options: ['is', '(nothing)', 'are'], answer: 0, explanation: 'Real question = question word + auxiliary. The auxiliary "is" cannot be dropped.' },
+  { sentence: 'The lawyers _____ the deposition for three hours.', options: ['conducted', 'did', 'made'], answer: 0, explanation: '"Conduct" is the precise verb. "Do" and "make" are too vague in legal contexts.' },
+  { sentence: 'I have been working in litigation _____ 2018.', options: ['since', 'for', 'from'], answer: 0, explanation: '"Since" is used with a specific point in time. "For" is used with a duration (for five years).' },
+];
+
+let scores = { correct: 0, total: 0 };
+let answered = new Array(questions.length).fill(false);
+
+function renderQuiz() {
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = '';
+  questions.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-card';
+    d.innerHTML = `
+      <div class="quiz-num">Question ${i+1} of ${questions.length}</div>
+      <div class="quiz-sentence">${q.sentence.replace('_____', '<span class="quiz-blank">_____</span>')}</div>
+      <div class="quiz-opts">${q.options.map((o,j)=>`<button class="opt-btn" onclick="answer(${i},${j})">${o}</button>`).join('')}</div>
+      <div class="quiz-feedback" id="fb-${i}"></div>`;
+    c.appendChild(d);
+  });
+  updateScore();
+}
+
+function answer(qi, oi) {
+  if(answered[qi]) return;
+  answered[qi] = true;
+  scores.total++;
+  const q = questions[qi];
+  const btns = document.querySelectorAll(`#quiz-container .quiz-card:nth-child(${qi+1}) .opt-btn`);
+  btns.forEach((b,j) => {
+    if(j===q.answer) b.classList.add('correct');
+    else if(j===oi) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  const fb = document.getElementById('fb-'+qi);
+  fb.classList.add('show');
+  if(oi===q.answer) {
+    scores.correct++;
+    fb.classList.add('correct');
+    fb.textContent = '✓ Correct. ' + q.explanation;
+  } else {
+    fb.classList.add('wrong');
+    fb.textContent = '✗ ' + q.explanation;
+  }
+  updateScore();
+}
+
+function updateScore() {
+  document.getElementById('score-display').textContent = scores.correct;
+  document.getElementById('score-denom').textContent = '/' + scores.total;
+}
+
+function resetQuiz() {
+  scores = {correct:0, total:0};
+  answered = new Array(questions.length).fill(false);
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
